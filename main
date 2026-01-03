@@ -1,0 +1,60 @@
+const statut = {
+  wins: 0,
+  loses: 0,
+  draw: 0,
+  stat: []
+};
+
+// load old data if exists
+const saved = JSON.parse(localStorage.getItem("rps_stat"));
+if (saved) {
+  statut.wins = saved.wins;
+  statut.loses = saved.loses;
+  statut.draw = saved.draw;
+  statut.stat = saved.stat;
+}
+
+function saveStat() {
+  localStorage.setItem("rps_stat", JSON.stringify(statut));
+}
+
+function game(user, pc) {
+  let result;
+
+  if (user === pc) {
+    statut.draw++;
+    result = "draw";
+  } else if (
+    (user === "rock" && pc === "scissors") ||
+    (user === "scissors" && pc === "paper") ||
+    (user === "paper" && pc === "rock")
+  ) {
+    statut.wins++;
+    result = "win";
+  } else {
+    statut.loses++;
+    result = "lose";
+  }
+
+  // save only last 3 rounds
+  statut.stat.push(result);
+  if (statut.stat.length > 3) {
+    statut.stat.shift();
+  }
+
+  saveStat();
+  return result;
+}
+
+// random pc choice
+function pcChoice() {
+  const choices = ["rock", "paper", "scissors"];
+  return choices[Math.floor(Math.random() * choices.length)];
+}
+
+// TEST
+console.log(game("rock", pcChoice()));
+console.log(game("paper", pcChoice()));
+console.log(game("scissors", pcChoice()));
+
+console.log("STATUT:", statut);
